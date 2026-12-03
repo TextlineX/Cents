@@ -119,10 +119,67 @@ svg {
   gap: 12px;
 }
 
-.slot {
-  position: relative;
+.swipe-action {
+  --action-width: 116px;
+  --row-height: 84px;
+  --radius: 24px;
+  --swipe-progress: 0;
+
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: var(--row-height);
+  min-width: 0;
   overflow: hidden;
-  border-radius: 25px;
+  border-radius: var(--radius);
+  background: var(--card);
+  touch-action: pan-y;
+}
+
+.swipe-action.is-open,
+.swipe-action.is-swiping {
+  background: #d62839;
+}
+
+.swipe-content {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.swipe-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: calc(var(--action-width) * var(--swipe-progress));
+  height: auto;
+  overflow: hidden;
+  border-radius: 0;
+  pointer-events: none;
+}
+
+.swipe-delete {
+  display: flex;
+  flex: 0 0 var(--action-width);
+  align-items: center;
+  justify-content: center;
+  width: var(--action-width);
+  height: auto;
+  align-self: stretch;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.swipe-action:not(.is-swiping) .swipe-actions {
+  transition: width 200ms ease;
+}
+
+.swipe-action.is-open .swipe-actions {
+  pointer-events: auto;
 }
 
 .card {
@@ -130,6 +187,8 @@ svg {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
   min-height: 84px;
   padding: 15px;
   border: 2px solid transparent;
@@ -174,15 +233,24 @@ svg {
   font-weight: 600;
 }
 
-.flag.flag {
-  --CountryFlagIcon-height: 26px;
-
-  display: inline-block;
-  flex-shrink: 0;
+.currency-flag {
+  display: block;
+  flex: 0 0 26px;
   width: 26px;
+  min-width: 26px;
   height: 26px;
-  overflow: hidden;
+  min-height: 26px;
+  aspect-ratio: 1;
+}
+
+.currency-fallback {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
   border-radius: 50%;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
 }
 
 .chevron {
@@ -194,6 +262,7 @@ svg {
   min-width: 0;
   flex: 1;
   text-align: right;
+  container-type: inline-size;
 }
 
 .amountrow {
@@ -205,11 +274,12 @@ svg {
 
 .amount {
   width: 100%;
+  min-width: 0;
   padding: 0;
   border: 0;
   outline: 0;
   background: none;
-  font-size: 23px;
+  font-size: clamp(16px, 15cqi, 25px);
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: -0.35px;
@@ -224,7 +294,7 @@ svg {
   margin-top: 8px;
   color: var(--muted);
   font-size: 12px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .clear {
@@ -236,17 +306,6 @@ svg {
   background: var(--muted);
   color: var(--card);
   font-weight: bold;
-}
-
-.delete {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 76px;
-  background: #c82e36;
-  color: #ffffff;
 }
 
 .add {
@@ -461,7 +520,7 @@ svg {
 /* Mobile surface: native vertical scrolling, custom visual feedback. */
 :root {
   --gutter: clamp(16px, 5.35vw, 21px);
-  --card-radius: 25px;
+  --card-radius: 24px;
   --card-height: 84px;
   --gap: 12px;
 }
@@ -507,7 +566,7 @@ header {
 .cards {
   gap: var(--gap);
 }
-.slot {
+.swipe-action {
   border-radius: var(--card-radius);
   isolation: isolate;
 }
@@ -547,16 +606,12 @@ header {
 .rate {
   margin-top: 5px;
   line-height: 16px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .clear {
   width: 20px;
   height: 20px;
   line-height: 20px;
-}
-.delete {
-  z-index: 2;
 }
 .card {
   z-index: 1;

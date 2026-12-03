@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { AnimatePresence, LayoutGroup } from "motion-v";
 import { useI18n } from "vue-i18n";
 import AppIcon from "./components/AppIcon.vue";
 import CurrencyCard from "./components/CurrencyCard.vue";
-import DeleteConfirmDialog from "./components/DeleteConfirmDialog.vue";
 import CurrencyPicker from "./components/CurrencyPicker.vue";
 import SettingsView from "./components/SettingsView.vue";
+import SwipeAction from "./components/SwipeAction.vue";
 import { FALLBACK_CATALOG } from "./constants/currencies";
 import { usePreferences } from "./composables/usePreferences";
 import { useCardGestures } from "./composables/useCardGestures";
@@ -34,7 +35,6 @@ const page = ref<"main" | "settings">("main");
 const pickerOpen = ref(false);
 const pickerTarget = ref<CurrencyCode | null>(null);
 const query = ref("");
-const deleteTarget = ref<CurrencyCode | null>(null);
 const systemDark = ref(matchMedia("(prefers-color-scheme: dark)").matches);
 
 const language = computed(() => preferences.language.value);
@@ -207,28 +207,6 @@ function removeCurrency(currency: CurrencyCode) {
   active.value = null;
 }
 
-function requestDelete(currency: CurrencyCode) {
-  if (preferences.currencies.value.length <= 2) {
-    return;
-  }
-
-  deleteTarget.value = currency;
-  swipeCurrency.value = null;
-}
-
-function confirmDelete() {
-  if (!deleteTarget.value) {
-    return;
-  }
-
-  removeCurrency(deleteTarget.value);
-  deleteTarget.value = null;
-}
-
-function cancelDelete() {
-  deleteTarget.value = null;
-}
-
 function openSettings() {
   active.value = null;
   page.value = "settings";
@@ -236,11 +214,6 @@ function openSettings() {
 }
 
 function goBack() {
-  if (deleteTarget.value) {
-    cancelDelete();
-    return;
-  }
-
   if (pickerOpen.value) {
     pickerOpen.value = false;
     return;
@@ -320,28 +293,36 @@ onUnmounted(() => {
         </button>
       </header>
       <section class="cards">
-        <CurrencyCard
-          v-for="(currency, index) in currencies"
-          :key="currency"
-          :amount="active === currency ? amount : amountFor(currency)"
-          :base="base"
-          :currency="currency"
-          :is-active="active === currency"
-          :is-dragging="dragCurrency === currency"
-          :is-first="index === 0"
-          :rate="rateFor(currency)"
-          :show-delete="swipeCurrency === currency"
-          :swipe-offset="swipeCurrency === currency ? swipeDelta : 0"
-          :source-label="text('source')"
-          :delete-label="text('remove')"
-          :clear-label="text('clear')"
-          @activate="activate(currency)"
-          @clear="clearAmount"
-          @delete="requestDelete(currency)"
-          @input="handleInput"
-          @open-picker="openPicker(currency)"
-          @pointerdown="startGesture($event, currency)"
-        />
+        <LayoutGroup>
+          <AnimatePresence mode="popLayout">
+            <SwipeAction
+              v-for="(currency, index) in currencies"
+              :key="currency"
+              :currency="currency"
+              :delete-label="text('remove')"
+              :is-swiping="swipeCurrency === currency"
+              :offset="swipeCurrency === currency ? swipeDelta : 0"
+              @delete="removeCurrency(currency)"
+            >
+              <CurrencyCard
+                :amount="active === currency ? amount : amountFor(currency)"
+                :base="base"
+                :currency="currency"
+                :is-active="active === currency"
+                :is-dragging="dragCurrency === currency"
+                :is-first="index === 0"
+                :rate="rateFor(currency)"
+                :source-label="text('source')"
+                :clear-label="text('clear')"
+                @activate="activate(currency)"
+                @clear="clearAmount"
+                @input="handleInput"
+                @open-picker="openPicker(currency)"
+                @pointerdown="startGesture($event, currency)"
+              />
+            </SwipeAction>
+          </AnimatePresence>
+        </LayoutGroup>
       </section>
       <button class="add" type="button" @click="openPicker()">
         ＋ {{ text("add") }}
@@ -399,17 +380,6 @@ onUnmounted(() => {
       :currency-name="currencyName"
       @close="pickerOpen = false"
       @select="selectCurrency"
-    />
-    <DeleteConfirmDialog
-      :cancel-label="text('cancel')"
-      :close-label="text('close')"
-      :confirm-label="text('remove')"
-      :currency="deleteTarget"
-      :description="text('deleteDescription')"
-      :open="deleteTarget !== null"
-      :title="text('deleteTitle')"
-      @cancel="cancelDelete"
-      @confirm="confirmDelete"
     />
   </main>
 </template>

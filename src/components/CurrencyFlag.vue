@@ -1,19 +1,25 @@
 <script setup lang="ts">
-import { CURRENCY_REGIONS } from "../constants/currencies";
+import { ref } from "vue";
+import { getFlagUrl } from "../utils/currencyFlags";
 import type { CurrencyCode } from "../types";
 
 const props = defineProps<{
   currency: CurrencyCode;
 }>();
 
-const region = CURRENCY_REGIONS[props.currency] || "UN";
+const flagUrl = getFlagUrl(props.currency);
+const imageFailed = ref(false);
 </script>
 
 <template>
-  <span
-    class="flag"
-    :class="`flag:${region}`"
-    :aria-label="`${currency} flag`"
-    role="img"
+  <img
+    v-if="flagUrl && !imageFailed"
+    class="currency-flag"
+    :src="flagUrl"
+    :alt="`${currency} flag`"
+    @error="imageFailed = true"
   />
+  <span v-else class="currency-flag currency-fallback" aria-hidden="true">
+    ¤
+  </span>
 </template>

@@ -1,6 +1,10 @@
 import { nextTick, onMounted, onUnmounted, ref, type Ref } from "vue";
 import type { CurrencyCode } from "../types";
 
+const SWIPE_DISTANCE = 116;
+const SWIPE_THRESHOLD = 58;
+const GESTURE_THRESHOLD = 8;
+
 export function useCardGestures(
   currencies: Ref<CurrencyCode[]>,
   ready: Ref<boolean>,
@@ -79,7 +83,7 @@ export function useCardGestures(
 
     if (
       gesture.mode === "pending" &&
-      Math.max(Math.abs(deltaX), Math.abs(deltaY)) > 8
+      Math.max(Math.abs(deltaX), Math.abs(deltaY)) > GESTURE_THRESHOLD
     ) {
       window.clearTimeout(longPressTimer);
       gesture.mode = Math.abs(deltaX) > Math.abs(deltaY) ? "swipe" : "scroll";
@@ -93,7 +97,7 @@ export function useCardGestures(
       if (currencies.value.length <= 2) return;
       swipeDelta.value = Math.min(
         0,
-        Math.max(-76, gesture.initialOffset + deltaX),
+        Math.max(-SWIPE_DISTANCE, gesture.initialOffset + deltaX),
       );
       swipeCurrency.value = gesture.currency;
     }
@@ -127,7 +131,9 @@ export function useCardGestures(
           reordered.splice(toIndex, 0, gesture.currency);
           const before = new Map(
             Array.from(
-              document.querySelectorAll<HTMLElement>(".slot[data-currency]"),
+              document.querySelectorAll<HTMLElement>(
+                ".swipe-action[data-currency]",
+              ),
             ).map((el) => [
               el.dataset.currency,
               el.getBoundingClientRect().top,
@@ -137,7 +143,7 @@ export function useCardGestures(
           void nextTick(() => {
             if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
             for (const el of document.querySelectorAll<HTMLElement>(
-              ".slot[data-currency]",
+              ".swipe-action[data-currency]",
             )) {
               const previous = before.get(el.dataset.currency);
               if (
@@ -188,10 +194,10 @@ export function useCardGestures(
         completedGesture.initialOffset +
           event.clientX -
           completedGesture.startX <
-          -35
+          -SWIPE_THRESHOLD
           ? completedGesture.currency
           : null;
-      swipeDelta.value = swipeCurrency.value ? -76 : 0;
+      swipeDelta.value = swipeCurrency.value ? -SWIPE_DISTANCE : 0;
     }
 
     dragCurrency.value = null;
