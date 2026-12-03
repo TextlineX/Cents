@@ -1,0 +1,48 @@
+body Convert
+You convert
+CNY
+JPY
+1 CNY → 24.1557 JPY
+USD
+1 CNY → 0.1502 USD
+HKD
+1 CNY → 1.1763 HKD
+TWD
+1 CNY → 4.9493 TWD
+＋ Add currency
+Last updated · Dec 2, 2026, 12:00 AM ↻
+values ['119.99', '2,898.44', '18.02', '141.14', '593.87']
+PASS initial currencies
+PASS startup API request
+PASS tap focuses amount
+PASS focus preserves precision
+PASS focus preserves source
+PASS focus back preserves value
+PASS edit changes source
+CNY after editing TWD 202.05
+PASS language switch
+PASS theme switch
+PASS decimal places
+PASS source display precision
+PASS add currency
+PASS left swipe
+PASS right swipe
+PASS delete currency
+PASS delete preserves calculation source
+PASS delete preserves value
+sort ['CNY', 'JPY', 'USD', 'HKD', 'EUR'] ['CNY', 'USD', 'JPY', 'HKD', 'EUR']
+PASS touch long press sorting
+PASS manual refresh
+PASS no horizontal overflow at 320px
+PASS no WebKit tap highlight at 320px
+PASS no horizontal overflow at 360px
+PASS no WebKit tap highlight at 360px
+PASS no horizontal overflow at 393px
+PASS no WebKit tap highlight at 393px
+PASS no horizontal overflow at 430px
+PASS no WebKit tap highlight at 430px
+PASS mobile scrollbar hidden
+PASS vertical scroll does not sort
+PASS native scroll
+PASS decimal and sanitization assertions
+ALL BROWSER CHECKS PASSED
