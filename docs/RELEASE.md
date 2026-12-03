@@ -38,6 +38,12 @@ keytool -genkeypair \
 base64 -w0 cents-release.jks
 ```
 
-Actions 会在每次推送到 `main` 或手动触发时运行测试、构建并签名一个不拆分 ABI 的通用 APK，
-结果保存在 workflow artifact `cents-android-release` 中。项目没有配置 ABI split，因此不会
-输出 arm64、armeabi-v7a 等多个架构文件，也不会构建 AAB。
+Actions 会在每次推送到 `main` 或手动触发时运行测试、构建并签名多个架构 APK，结果保存在
+workflow artifact `cents-android-release` 中。当前输出架构为：
+
+- `arm64-v8a`
+- `armeabi-v7a`
+- `x86_64`
+- `x86`
+
+项目不会构建 AAB。

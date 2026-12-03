@@ -63,7 +63,7 @@ jobs:
           test -n "$ANDROID_KEY_ALIAS"
           test -n "$ANDROID_KEY_PASSWORD"
 
-      - name: Build signed universal APK
+      - name: Build signed APKs for each architecture
         env:
           ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/cents-release.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
