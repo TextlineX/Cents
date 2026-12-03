@@ -177,8 +177,8 @@ function choose(value: string) {
       <DialogContent class="sheet choice-sheet" :aria-describedby="undefined">
         <motion.div
           class="sheet-motion"
-          :initial="{ opacity: 0, y: 28 }"
-          :animate="{ opacity: 1, y: 0 }"
+          :initial="{ y: 28 }"
+          :animate="{ y: 0 }"
           :transition="{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }"
         >
           <div class="sheet-title">
