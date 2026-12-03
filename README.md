@@ -1,29 +1,88 @@
 # Cents
 
-正式工程已迁移至 Vue 3、TypeScript、Vite 和 Capacitor。当前阶段覆盖工程化、交互、
-汇率数据接入以及 Android 原生工程初始化。
+<p align="center">
+  <img src="src/assets/brand/cents.svg" width="96" alt="Cents app icon">
+</p>
+
+<p align="center">A local-first currency converter for Android and the web.</p>
+
+<p align="center">
+  <a href="https://github.com/TextlineX/Cents/actions/workflows/android-release.yml">
+    <img src="https://github.com/TextlineX/Cents/actions/workflows/android-release.yml/badge.svg" alt="Android Release">
+  </a>
+  <a href="https://github.com/TextlineX/Cents/releases">
+    <img src="https://img.shields.io/github/v/release/TextlineX/Cents" alt="Latest release">
+  </a>
+  <a href="https://github.com/TextlineX/Cents/commits/main">
+    <img src="https://img.shields.io/github/last-commit/TextlineX/Cents" alt="Last commit">
+  </a>
+</p>
+
+## Overview
+
+Cents is a focused currency conversion app built around fast editing, readable cards,
+local persistence, and a native-feeling Android wrapper. It keeps conversion state and
+cached rates locally, so the interface remains useful when the network is unavailable.
+
+There is no separate backend or account system. Android releases are signed, split by
+ABI, and published as APK files rather than AAB files.
+
+## Screenshots
+
+| Main view                                                        | Swipe-to-delete                                                          |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| ![Cents main view](qa/offline/screenshots/revised-test-main.png) | ![Swipe-to-delete action](qa/offline/screenshots/revised-test-swipe.png) |
+
+| Settings                                                            | Currency picker                                                    |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| ![Cents settings](qa/offline/screenshots/revised-test-settings.png) | ![Currency picker](qa/offline/screenshots/revised-test-picker.png) |
+
+Additional states are available in [`qa/offline/screenshots`](qa/offline/screenshots).
+
+## Features
+
+- Multi-currency conversion with precise decimal arithmetic.
+- Real exchange-rate requests through Frankfurter V2.
+- Local-first preferences and cached rates.
+- Circular local SVG flags with a generic fallback for non-national currencies.
+- Tap editing, long-press sorting, swipe-to-delete, and touch feedback.
+- Light, dark, and system themes.
+- English and Simplified Chinese translations.
+- Configurable decimal places from 0 to 8.
+- Optional native haptic feedback.
+- Signed APKs for `arm64-v8a`, `armeabi-v7a`, `x86_64`, and `x86`.
+
+## Technology
+
+| Area    | Choice                                    |
+| ------- | ----------------------------------------- |
+| UI      | Vue 3 + TypeScript                        |
+| Build   | Vite                                      |
+| Styling | Tailwind CSS + custom CSS                 |
+| Motion  | Motion for Vue + CSS transitions          |
+| State   | Vue composables + Capacitor Preferences   |
+| Data    | Local exchange-rate provider boundary     |
+| Math    | Decimal.js                                |
+| Native  | Capacitor 9, Android SDK 36, Java 21      |
+| Testing | Vitest, TypeScript, Vite production build |
 
 ## Development
 
+Requirements: Node.js 24+, npm, an Android SDK for native builds, and Java 21.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-打开 `http://localhost:4173` 查看页面。
-
-## Checks
+Open `http://localhost:4173` when Vite reports the local development URL.
 
 ```bash
 npm test
 npm run build
 ```
 
-`npm test` 覆盖 BigInt 精确换算、舍入、分组格式化和金额输入清洗。
-
-项目包名为 `cents`，Android 用户可见名称为 `Cents`。
-
-## Android
+## Android development build
 
 ```bash
 npm run build
@@ -32,28 +91,52 @@ cd android
 ./gradlew assembleDebug
 ```
 
-Android 工程使用 `com.textline.cents`，键盘、系统栏、网络状态、触觉反馈和本地偏好插件
-已经接入。真机交互验收和 APK 发布签名尚未完成。
+The Android application ID is `com.textline.cents`. Native integration details are in
+[`docs/ANDROID.md`](docs/ANDROID.md).
 
-## Data
+## Release process
 
-- 汇率 API：`https://open.er-api.com/v6/latest/CNY`
-- 偏好和汇率缓存：浏览器 `localStorage`
-- 离线时保留上次成功缓存；没有缓存时显示不可用状态
-- 国旗 SVG 来源：`HatScripts/circle-flags`（MIT），资源随 Vite 构建本地打包，支持离线加载
-- 项目图标：`src/assets/brand/cents.svg`，同时用于 Web favicon 和 Android 图标
+The release workflow is triggered by semantic version tags matching `v*.*.*`. It runs
+tests, builds the web application, synchronizes Capacitor, signs four ABI-specific APKs,
+and creates a GitHub Release with generated notes.
 
-## Source layout
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Signing configuration and required repository secrets are documented in
+[`docs/RELEASE.md`](docs/RELEASE.md). The workflow does not build an AAB.
+
+## Data and offline behavior
+
+- Provider: [Frankfurter V2](https://api.frankfurter.dev/v2/rates)
+- Base-rate normalization: USD
+- Browser persistence: `localStorage`
+- Android persistence: Capacitor Preferences
+- Flags: local SVG assets from Circle Flags, included in the build
+- Offline behavior: retain the last successful rate snapshot and show an unavailable state
+  when no usable data is cached
+
+## Project structure
 
 ```text
 src/
-├── components/       页面组件和图标
-├── composables/      偏好持久化和汇率请求
-├── constants/        货币目录和文案
-├── utils/            精确数值换算
-├── App.vue
-├── main.ts
-└── styles.css
+├── components/       Reusable UI and interaction components
+├── composables/      Preferences, rates, and gesture state
+├── constants/        Currency catalog and translations
+├── data/             Exchange-rate providers
+├── services/         Native feedback helpers
+├── utils/            Decimal conversion and formatting
+├── App.vue           Application shell
+└── styles.css        Shared visual system
+android/              Capacitor Android project
+docs/                 Android, QA, and release documentation
+qa/                   Offline fixtures and acceptance screenshots
 ```
 
-根目录中保留了上一版原型文件，正式入口是 `index.html` 加 `src/main.ts`。
+## License
+
+The repository currently does not declare a root project license. Flag assets retain the
+license notice shipped with their source package in
+[`src/assets/flags/LICENSE.md`](src/assets/flags/LICENSE.md).
