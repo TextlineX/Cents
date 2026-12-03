@@ -175,30 +175,37 @@ function choose(value: string) {
     <DialogPortal>
       <DialogOverlay class="shade" />
       <DialogContent class="sheet choice-sheet" :aria-describedby="undefined">
-        <div class="sheet-title">
-          <DialogTitle>{{ choiceTitle }}</DialogTitle
-          ><button
-            class="round"
-            type="button"
-            :aria-label="backLabel"
-            @click="choice = null"
-          >
-            <AppIcon name="close" />
-          </button>
-        </div>
-        <div class="options">
-          <button
-            v-for="item in choices"
-            :key="item.value"
-            class="option choice-option"
-            :class="{ chosen: current === item.value }"
-            :aria-pressed="current === item.value"
-            @click="choose(item.value)"
-          >
-            <span>{{ item.label }}</span
-            ><span v-if="current === item.value" class="check">✓</span>
-          </button>
-        </div>
+        <motion.div
+          class="sheet-motion"
+          :initial="{ opacity: 0, y: 28 }"
+          :animate="{ opacity: 1, y: 0 }"
+          :transition="{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }"
+        >
+          <div class="sheet-title">
+            <DialogTitle>{{ choiceTitle }}</DialogTitle
+            ><button
+              class="round"
+              type="button"
+              :aria-label="backLabel"
+              @click="choice = null"
+            >
+              <AppIcon name="close" />
+            </button>
+          </div>
+          <div class="options">
+            <button
+              v-for="item in choices"
+              :key="item.value"
+              class="option choice-option"
+              :class="{ chosen: current === item.value }"
+              :aria-pressed="current === item.value"
+              @click="choose(item.value)"
+            >
+              <span>{{ item.label }}</span
+              ><span v-if="current === item.value" class="check">✓</span>
+            </button>
+          </div>
+        </motion.div>
       </DialogContent>
     </DialogPortal>
   </DialogRoot>

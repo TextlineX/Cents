@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { motion } from "motion-v";
 import AppIcon from "./AppIcon.vue";
 import CurrencyFlag from "./CurrencyFlag.vue";
 import {
@@ -37,53 +38,60 @@ const emit = defineEmits<{
     <DialogPortal>
       <DialogOverlay class="shade" />
       <DialogContent class="sheet">
-        <div class="handle" />
-        <div class="sheet-title">
-          <DialogTitle>{{ title }}</DialogTitle>
-          <DialogClose as-child>
-            <button
-              class="round"
-              type="button"
-              :aria-label="closeLabel"
-              @click="emit('close')"
-            >
-              <AppIcon name="close" />
-            </button>
-          </DialogClose>
-        </div>
-        <input
-          class="search"
-          :aria-label="searchLabel"
-          type="search"
-          :placeholder="searchLabel"
-          :value="query"
-          @input="
-            emit('update:query', ($event.target as HTMLInputElement).value)
-          "
-        />
-        <div class="options">
-          <button
-            v-for="currency in matches"
-            :key="currency"
-            class="option"
-            type="button"
-            :disabled="
-              currencies.includes(currency) || !available.includes(currency)
+        <motion.div
+          class="sheet-motion"
+          :initial="{ opacity: 0, y: 28 }"
+          :animate="{ opacity: 1, y: 0 }"
+          :transition="{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }"
+        >
+          <div class="handle" />
+          <div class="sheet-title">
+            <DialogTitle>{{ title }}</DialogTitle>
+            <DialogClose as-child>
+              <button
+                class="round"
+                type="button"
+                :aria-label="closeLabel"
+                @click="emit('close')"
+              >
+                <AppIcon name="close" />
+              </button>
+            </DialogClose>
+          </div>
+          <input
+            class="search"
+            :aria-label="searchLabel"
+            type="search"
+            :placeholder="searchLabel"
+            :value="query"
+            @input="
+              emit('update:query', ($event.target as HTMLInputElement).value)
             "
-            @click="emit('select', currency)"
-          >
-            <CurrencyFlag :currency="currency" />
-            <span>
-              {{ currency }}
-              <small>{{ currencyName(currency) }}</small>
-            </span>
-            <span v-if="currencies.includes(currency)" class="check">✓</span>
-            <small v-else-if="!available.includes(currency)" class="check">{{
-              unavailableLabel
-            }}</small>
-          </button>
-          <p v-if="matches.length === 0">{{ noMatches }}</p>
-        </div>
+          />
+          <div class="options">
+            <button
+              v-for="currency in matches"
+              :key="currency"
+              class="option"
+              type="button"
+              :disabled="
+                currencies.includes(currency) || !available.includes(currency)
+              "
+              @click="emit('select', currency)"
+            >
+              <CurrencyFlag :currency="currency" />
+              <span>
+                {{ currency }}
+                <small>{{ currencyName(currency) }}</small>
+              </span>
+              <span v-if="currencies.includes(currency)" class="check">✓</span>
+              <small v-else-if="!available.includes(currency)" class="check">{{
+                unavailableLabel
+              }}</small>
+            </button>
+            <p v-if="matches.length === 0">{{ noMatches }}</p>
+          </div>
+        </motion.div>
       </DialogContent>
     </DialogPortal>
   </DialogRoot>
