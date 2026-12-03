@@ -324,6 +324,11 @@ svg {
   font-size: 12px;
 }
 
+.refresh-icon {
+  display: inline-flex;
+  transform-origin: center;
+}
+
 .settings-head {
   justify-content: flex-start;
   gap: 14px;

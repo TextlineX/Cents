@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { motion } from "motion-v";
 import {
   DialogRoot,
   DialogPortal,
@@ -148,7 +149,18 @@ function choose(value: string) {
       @click="emit('refresh')"
     >
       {{ loading ? loadingLabel : refreshLabel }}
-      <span>↻</span>
+      <motion.span
+        class="refresh-icon"
+        :animate="{ rotate: loading ? 360 : 0 }"
+        :transition="
+          loading
+            ? { duration: 0.9, ease: 'linear', repeat: Infinity }
+            : { duration: 0.12 }
+        "
+        aria-hidden="true"
+      >
+        ↻
+      </motion.span>
     </button>
     <small v-if="error" class="message">{{ failedLabel }}</small>
   </section>

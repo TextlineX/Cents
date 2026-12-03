@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
-import { AnimatePresence, LayoutGroup } from "motion-v";
+import { AnimatePresence, LayoutGroup, motion } from "motion-v";
 import { useI18n } from "vue-i18n";
 import AppIcon from "./components/AppIcon.vue";
 import CurrencyCard from "./components/CurrencyCard.vue";
@@ -345,7 +345,30 @@ onUnmounted(() => {
         {{
           loading ? text("loading") : error ? text("failed") : text("updated")
         }}
-        · {{ date }} ↻
+        ·
+        <AnimatePresence mode="wait" :initial="false">
+          <motion.span
+            :key="date"
+            :initial="{ opacity: 0, y: 3 }"
+            :animate="{ opacity: 1, y: 0 }"
+            :exit="{ opacity: 0, y: -3 }"
+            :transition="{ duration: 0.12 }"
+          >
+            {{ date }}
+          </motion.span>
+        </AnimatePresence>
+        <motion.span
+          class="refresh-icon"
+          :animate="{ rotate: loading ? 360 : 0 }"
+          :transition="
+            loading
+              ? { duration: 0.9, ease: 'linear', repeat: Infinity }
+              : { duration: 0.12 }
+          "
+          aria-hidden="true"
+        >
+          ↻
+        </motion.span>
       </button>
     </template>
     <template v-else>
