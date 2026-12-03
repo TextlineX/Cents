@@ -361,6 +361,31 @@ svg {
   border-bottom: 0;
 }
 
+.setting-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background 0.18s ease;
+}
+
+.setting-toggle.enabled {
+  justify-content: flex-end;
+  background: var(--blue);
+}
+
+.setting-toggle-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform 0.18s ease;
+}
+
 .group select {
   max-width: 55%;
   padding: 8px;

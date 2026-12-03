@@ -19,6 +19,7 @@ const defaults: ConverterPreferences = {
   language: /^zh/i.test(navigator.language) ? "zh" : "en",
   theme: "dark",
   digits: 2,
+  vibration: true,
   updatedAt: null,
 };
 
@@ -66,6 +67,8 @@ function normalize(raw: Partial<ConverterPreferences>): ConverterPreferences {
       typeof raw.digits === "number" && Number.isInteger(raw.digits)
         ? Math.min(8, Math.max(0, raw.digits))
         : defaults.digits,
+    vibration:
+      typeof raw.vibration === "boolean" ? raw.vibration : defaults.vibration,
     updatedAt:
       typeof raw.updatedAt === "number" &&
       Number.isFinite(raw.updatedAt) &&
@@ -92,6 +95,7 @@ export function usePreferences() {
   const language = ref<Language>(saved.language);
   const theme = ref<Theme>(saved.theme);
   const digits = ref(saved.digits);
+  const vibration = ref(saved.vibration);
   const updatedAt = ref<number | null>(saved.updatedAt);
   const base = computed(() => currencies.value[0]);
   let hydrated = false;
@@ -106,6 +110,7 @@ export function usePreferences() {
       language: language.value,
       theme: theme.value,
       digits: digits.value,
+      vibration: vibration.value,
       updatedAt: updatedAt.value,
     };
     try {
@@ -127,6 +132,7 @@ export function usePreferences() {
       language.value = state.language;
       theme.value = state.theme;
       digits.value = state.digits;
+      vibration.value = state.vibration;
       if ((state.updatedAt ?? 0) >= (updatedAt.value ?? 0)) {
         rates.value = state.rates;
         updatedAt.value = state.updatedAt;
@@ -138,7 +144,17 @@ export function usePreferences() {
   }
 
   watch(
-    [currencies, rates, source, amount, language, theme, digits, updatedAt],
+    [
+      currencies,
+      rates,
+      source,
+      amount,
+      language,
+      theme,
+      digits,
+      vibration,
+      updatedAt,
+    ],
     persist,
     { deep: true },
   );
@@ -151,6 +167,7 @@ export function usePreferences() {
     rates,
     source,
     theme,
+    vibration,
     updatedAt,
     hydrate,
   };

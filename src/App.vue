@@ -12,6 +12,7 @@ import { usePreferences } from "./composables/usePreferences";
 import { useCardGestures } from "./composables/useCardGestures";
 import { useRates } from "./composables/useRates";
 import { convertAmount, formatAmount, sanitizeAmount } from "./utils/number";
+import { triggerHaptic } from "./services/haptics";
 import type { CurrencyCode, Language, Theme } from "./types";
 
 const preferences = usePreferences();
@@ -28,6 +29,7 @@ const {
   digits,
   language: preferenceLanguage,
   theme,
+  vibration,
 } = preferences;
 
 const active = ref<CurrencyCode | null>(null);
@@ -132,6 +134,7 @@ function activate(currency: CurrencyCode) {
 
   active.value = currency;
   swipeCurrency.value = null;
+  void triggerHaptic(vibration.value, "light");
   nextTick(() => {
     const input = document.getElementById(`amount-${currency}`);
     input?.focus({ preventScroll: true });
@@ -140,7 +143,9 @@ function activate(currency: CurrencyCode) {
 }
 
 const { swipeCurrency, dragCurrency, swipeDelta, startGesture, cancelGesture } =
-  useCardGestures(currencies, ready, activate);
+  useCardGestures(currencies, ready, activate, (style) =>
+    triggerHaptic(vibration.value, style),
+  );
 
 function handleInput(value: string) {
   preferences.amount.value = sanitizeAmount(value);
@@ -185,6 +190,7 @@ function selectCurrency(currency: CurrencyCode) {
   }
 
   pickerOpen.value = false;
+  void triggerHaptic(vibration.value, "light");
 }
 
 function removeCurrency(currency: CurrencyCode) {
@@ -205,6 +211,7 @@ function removeCurrency(currency: CurrencyCode) {
   );
   swipeCurrency.value = null;
   active.value = null;
+  void triggerHaptic(vibration.value, "medium");
 }
 
 function openSettings() {
@@ -236,11 +243,13 @@ function applyTheme() {
 function updateLanguage(value: Language) {
   preferences.language.value = value;
   document.documentElement.lang = value === "zh" ? "zh-CN" : "en";
+  void triggerHaptic(vibration.value, "light");
 }
 
 function updateTheme(value: Theme) {
   preferences.theme.value = value;
   applyTheme();
+  void triggerHaptic(vibration.value, "light");
 }
 
 function handleSystemTheme(event: MediaQueryListEvent) {
@@ -343,6 +352,7 @@ onUnmounted(() => {
       <SettingsView
         :date="date"
         :digits="digits"
+        :vibration="vibration"
         :language="preferenceLanguage"
         :loading="loading"
         :error="error"
@@ -352,6 +362,7 @@ onUnmounted(() => {
         :language-label="text('language')"
         :theme-label="text('theme')"
         :digits-label="text('digits')"
+        :vibration-label="text('vibration')"
         :updated-label="text('updated')"
         :refresh-label="text('refresh')"
         :loading-label="text('loading')"
@@ -362,6 +373,7 @@ onUnmounted(() => {
         @back="goBack"
         @refresh="refresh"
         @update:digits="digits = $event"
+        @update:vibration="vibration = $event"
         @update:language="updateLanguage"
         @update:theme="updateTheme"
       />

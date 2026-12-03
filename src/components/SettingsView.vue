@@ -13,6 +13,7 @@ import type { Language, Theme } from "../types";
 const props = defineProps<{
   date: string;
   digits: number;
+  vibration: boolean;
   language: Language;
   loading: boolean;
   error: boolean;
@@ -22,6 +23,7 @@ const props = defineProps<{
   languageLabel: string;
   themeLabel: string;
   digitsLabel: string;
+  vibrationLabel: string;
   updatedLabel: string;
   refreshLabel: string;
   loadingLabel: string;
@@ -35,6 +37,7 @@ const emit = defineEmits<{
   back: [];
   refresh: [];
   "update:digits": [value: number];
+  "update:vibration": [value: boolean];
   "update:language": [value: Language];
   "update:theme": [value: Theme];
 }>();
@@ -119,6 +122,18 @@ function choose(value: string) {
     <button class="setting-row" type="button" @click="choice = 'digits'">
       <span>{{ digitsLabel }}</span
       ><span class="setting-value">{{ digits }}<AppIcon name="chevron" /></span>
+    </button>
+    <button
+      class="setting-row"
+      type="button"
+      role="switch"
+      :aria-checked="vibration"
+      @click="emit('update:vibration', !vibration)"
+    >
+      <span>{{ vibrationLabel }}</span>
+      <span class="setting-toggle" :class="{ enabled: vibration }">
+        <span class="setting-toggle-thumb" />
+      </span>
     </button>
   </section>
   <section class="group">

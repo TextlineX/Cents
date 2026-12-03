@@ -9,6 +9,7 @@ export function useCardGestures(
   currencies: Ref<CurrencyCode[]>,
   ready: Ref<boolean>,
   activate: (currency: CurrencyCode) => void,
+  haptic: (style: "light" | "medium") => Promise<void>,
 ) {
   const swipeCurrency = ref<CurrencyCode | null>(null);
   const dragCurrency = ref<CurrencyCode | null>(null);
@@ -62,6 +63,7 @@ export function useCardGestures(
       dragCurrency.value = currency;
       swipeCurrency.value = null;
       swipeDelta.value = 0;
+      void haptic("medium");
 
       if (document.activeElement instanceof HTMLElement) {
         document.activeElement.blur();
@@ -198,6 +200,9 @@ export function useCardGestures(
           ? completedGesture.currency
           : null;
       swipeDelta.value = swipeCurrency.value ? -SWIPE_DISTANCE : 0;
+      if (swipeCurrency.value) {
+        void haptic("light");
+      }
     }
 
     dragCurrency.value = null;

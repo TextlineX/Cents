@@ -31,5 +31,6 @@ export interface ConverterPreferences {
   language: Language;
   theme: Theme;
   digits: number;
+  vibration: boolean;
   updatedAt: number | null;
 }
